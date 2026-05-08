@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Societário</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--bg2:#161c26;--bg3:#1c2333;--bg4:#222d3f;--bg5:#293450;
+  --border:#2a3347;--border2:#374563;--border3:#475a82;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#4a5568;--text4:#2d3748;
+  --green:#22c55e;--green-d:#16a34a;--green-bg:rgba(34,197,94,.1);--green-b:rgba(34,197,94,.25);
+  --red:#f87171;--red-bg:rgba(248,113,113,.1);--red-b:rgba(248,113,113,.25);
+  --yellow:#fbbf24;--yellow-bg:rgba(251,191,36,.1);--yellow-b:rgba(251,191,36,.25);
+  --blue:#60a5fa;--blue-bg:rgba(96,165,250,.1);--blue-b:rgba(96,165,250,.25);
+  --orange:#fb923c;--purple:#a78bfa;--teal:#2dd4bf;--pink:#f472b6;
+  --r:8px;--rl:12px;--rs:5px;
+}
+html{font-size:14px}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+button{font-family:'DM Sans',sans-serif;cursor:pointer}
+input,select,textarea{font-family:'DM Sans',sans-serif}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ── LAYOUT ── */
+.sidebar{width:228px;background:var(--bg2);border-right:1px solid var(--border);position:fixed;top:0;left:0;height:100vh;display:flex;flex-direction:column;z-index:100}
+.main{margin-left:228px;padding:24px 28px;min-height:100vh}
+
+/* ── SIDEBAR ── */
+.s-logo{padding:18px 16px 14px;border-bottom:1px solid var(--border)}
+.s-badge{display:inline-flex;align-items:center;gap:7px;background:var(--green-bg);border:1px solid var(--green-b);padding:7px 12px;border-radius:20px}
+.s-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite}
+.s-name{font-size:13px;font-weight:600;color:var(--green);letter-spacing:.04em}
+.s-escritorio{font-size:11px;color:var(--text3);margin-top:5px;padding-left:1px}
+.nav{flex:1;padding:10px 8px;overflow-y:auto}
+.nav-sec{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;padding:10px 8px 4px}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--rs);color:var(--text2);font-size:13px;cursor:pointer;border:1px solid transparent;background:none;width:100%;text-align:left;transition:all .15s;margin-bottom:1px}
+.ni:hover{background:var(--bg3);color:var(--text)}
+.ni.on{background:var(--green-bg);color:var(--green);border-color:var(--green-b)}
+.ni-ic{font-size:14px;width:17px;text-align:center;flex-shrink:0}
+.ni-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:10px}
+.s-foot{padding:10px 12px;border-top:1px solid var(--border)}
+.sync-box{display:flex;align-items:center;gap:7px;background:var(--bg3);padding:8px 10px;border-radius:var(--rs);font-size:11px;color:var(--text3)}
+.sy-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0}
+.sy-dot.err{background:var(--red);animation:none}
+.sy-dot.loading{animation:blink .8s infinite}
+
+/* ── TOP ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.pg-title{font-size:19px;font-weight:600}
+.pg-sub{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* ── BTNS ── */
+.btn{border-radius:var(--rs);padding:8px 14px;font-size:12px;font-weight:500;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-p{background:var(--green);color:#0d1117;border:none;font-weight:600}.btn-p:hover{background:var(--green-d);transform:translateY(-1px)}
+.btn-s{background:var(--bg3);color:var(--text2);border:1px solid var(--border2)}.btn-s:hover{background:var(--bg4);color:var(--text)}
+.btn-d{background:var(--red-bg);color:var(--red);border:1px solid var(--red-b)}.btn-d:hover{background:rgba(248,113,113,.18)}
+.btn-g{background:none;color:var(--text3);border:1px solid var(--border)}.btn-g:hover{border-color:var(--border2);color:var(--text2)}
+.btn-icon{padding:6px 8px;font-size:13px}
+
+/* ── PANELS ── */
+.panel{display:none}.panel.on{display:block;animation:fadeUp .18s ease-out}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* ── METRICS ── */
+.mgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:22px}
+.mcard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:15px 16px;position:relative;overflow:hidden}
+.mcard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--mc,var(--green))}
+.mcard:hover{border-color:var(--border2)}
+.ml{font-size:10px;color:var(--text3);font-weight:500;letter-spacing:.03em;margin-bottom:7px}
+.mv{font-size:26px;font-weight:600;line-height:1}
+.mv.g{color:var(--green)}.mv.r{color:var(--red)}.mv.y{color:var(--yellow)}.mv.b{color:var(--blue)}
+
+/* ── SECTION ── */
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-t{font-size:12px;font-weight:600;letter-spacing:.02em}
+
+/* ── CARDS genéricos ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.card:hover{border-color:var(--border2)}
+
+/* ── GARGALOS ── */
+.gar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.gar-lbl{font-size:11px;color:var(--text2);min-width:130px;flex-shrink:0}
+.gar-track{flex:1;height:5px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.gar-fill{height:100%;border-radius:3px;transition:width .5s cubic-bezier(.22,1,.36,1)}
+.gar-n{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;min-width:14px;text-align:right}
+
+/* ── ALERTAS ── */
+.al-card{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--r);border:1px solid;margin-bottom:6px;cursor:pointer;transition:all .15s}
+.al-card:hover{transform:translateX(2px)}
+.al-card.danger{background:var(--red-bg);border-color:var(--red-b)}
+.al-card.warn{background:var(--yellow-bg);border-color:var(--yellow-b)}
+.al-card.info{background:var(--blue-bg);border-color:var(--blue-b)}
+.al-t{font-size:12px;font-weight:500}
+.al-m{font-size:10px;color:var(--text3);margin-top:1px}
+
+/* ── EQUIPE ── */
+.eq-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.eq-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;display:flex;align-items:center;gap:11px}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0}
+.eq-n{font-size:12px;font-weight:500}
+.eq-m{font-size:10px;color:var(--text3);margin-top:1px}
+.prog-t{height:3px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-top:6px}
+.prog-f{height:100%;border-radius:2px;background:var(--green)}
+.bx{font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px}
+.bx-ok{background:var(--green-bg);color:var(--green);border:1px solid var(--green-b)}
+.bx-at{background:var(--red-bg);color:var(--red);border:1px solid var(--red-b)}
+
+/* ── KANBAN ── */
+.kb-outer{overflow-x:auto;margin:0 -28px;padding:0 28px 14px}
+.kb-board{display:flex;gap:9px;min-width:max-content}
+.kc{width:175px;flex-shrink:0}
+.kc-hd{padding:9px 11px;border-radius:var(--r) var(--r) 0 0;display:flex;justify-content:space-between;align-items:center}
+.kc-lb{font-size:10px;font-weight:600;color:#fff;letter-spacing:.03em}
+.kc-n{background:rgba(255,255,255,.2);color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:10px}
+.kc-body{background:var(--bg2);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r) var(--r);padding:5px;min-height:80px}
+.kcard{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:9px 10px;margin-bottom:4px;cursor:pointer;transition:all .15s}
+.kcard:last-child{margin-bottom:0}
+.kcard:hover{border-color:var(--border2);transform:translateY(-1px)}
+.kc-tipo{font-size:9px;font-weight:600;letter-spacing:.03em;padding:2px 6px;border-radius:10px;display:inline-block;margin-bottom:5px}
+.kc-nm{font-size:11px;font-weight:500;margin-bottom:2px;line-height:1.3}
+.kc-rp{font-size:10px;color:var(--text3)}
+.kc-pz{font-size:9px;font-weight:600;padding:2px 6px;border-radius:10px;display:inline-block;margin-top:5px}
+.kc-empty{font-size:10px;color:var(--text3);text-align:center;padding:14px 6px}
+.tp-ab{background:rgba(96,165,250,.15);color:#93c5fd}
+.tp-al{background:rgba(251,191,36,.15);color:#fcd34d}
+.tp-bx{background:rgba(248,113,113,.15);color:#fca5a5}
+.pz-ok{background:var(--green-bg);color:var(--green)}
+.pz-at{background:var(--yellow-bg);color:var(--yellow)}
+.pz-vn{background:var(--red-bg);color:var(--red)}
+
+/* ── PROC LIST ── */
+.fb{display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap}
+.fb input,.fb select{background:var(--bg2);border:1px solid var(--border);color:var(--text2);border-radius:var(--rs);padding:8px 10px;font-size:12px;outline:none;transition:border-color .15s}
+.fb input{flex:1;min-width:140px}
+.fb input:focus,.fb select:focus{border-color:var(--green)}
+.fb select option{background:var(--bg2)}
+.ptable{width:100%;border-collapse:separate;border-spacing:0 3px}
+.ptable th{font-size:9px;font-weight:600;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;text-align:left}
+.ptr{background:var(--bg2);cursor:pointer;transition:all .15s}
+.ptr:hover td{background:var(--bg3)}
+.ptr.sel td{background:var(--bg3);border-top-color:var(--green)!important;border-bottom-color:var(--green)!important}
+.ptr.sel td:first-child{border-left-color:var(--green)!important}
+.ptr td{padding:11px 12px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);vertical-align:middle}
+.ptr td:first-child{border-left:1px solid var(--border);border-radius:var(--rs) 0 0 var(--rs)}
+.ptr.sel td:first-child{border-left:2px solid var(--green)}
+.ptr td:last-child{border-right:1px solid var(--border);border-radius:0 var(--rs) var(--rs) 0}
+.pn{font-size:12px;font-weight:500}
+.pm{font-size:10px;color:var(--text3);margin-top:1px}
+.sp{font-size:10px;font-weight:600;padding:3px 8px;border-radius:10px;white-space:nowrap}
+.sp-and{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-b)}
+.sp-atr{background:var(--red-bg);color:var(--red);border:1px solid var(--red-b)}
+.sp-con{background:var(--green-bg);color:var(--green);border:1px solid var(--green-b)}
+
+/* ── DETALHE ── */
+.dpanel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);margin-top:12px;overflow:hidden}
+.dhd{background:var(--bg3);border-bottom:1px solid var(--border);padding:14px 18px;display:flex;align-items:center;justify-content:space-between}
+.dt{font-size:15px;font-weight:600}
+.dm{font-size:11px;color:var(--text3);margin-top:2px}
+.dbody{padding:18px;display:grid;grid-template-columns:1fr 320px;gap:18px}
+.dright{border-left:1px solid var(--border);padding-left:18px}
+
+/* STEPPER */
+.stepper{display:flex;overflow-x:auto;gap:0;margin-bottom:18px;padding-bottom:6px}
+.si{display:flex;align-items:flex-start;flex-shrink:0}
+.sw{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:58px}
+.sd{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;transition:all .2s}
+.sd.dn{background:var(--green);color:#0d1117}
+.sd.ac{background:var(--orange);color:#0d1117;box-shadow:0 0 0 3px rgba(251,146,60,.2)}
+.sd.pd{background:var(--bg4);color:var(--text3);border:1px solid var(--border)}
+.sl{font-size:9px;color:var(--text3);text-align:center;line-height:1.2;max-width:54px}
+.sl.ac{color:var(--orange)}.sl.dn{color:var(--text2)}
+.sc{width:18px;height:1px;margin-top:12px;flex-shrink:0;background:var(--border)}
+.sc.dn{background:var(--green)}
+
+/* CAMPOS */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.fl label{font-size:9px;font-weight:600;color:var(--text3);letter-spacing:.05em;text-transform:uppercase;display:block;margin-bottom:4px}
+.fl input,.fl select{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:var(--rs);padding:8px 9px;font-size:12px;outline:none;transition:border-color .15s}
+.fl input:focus,.fl select:focus{border-color:var(--green)}
+.fl select option{background:var(--bg2)}
+
+/* CHECKLIST */
+.chk-bar{display:flex;align-items:center;gap:8px;padding:6px 0 10px}
+.chk-track{flex:1;height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.chk-fill{height:100%;background:var(--green);border-radius:2px;transition:width .4s}
+.chk-pct{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace}
+.ci{display:flex;align-items:center;gap:9px;padding:7px 2px;border-bottom:1px solid var(--border);cursor:pointer;transition:padding-left .15s}
+.ci:last-child{border:none}
+.ci:hover{padding-left:6px}
+.cb{width:15px;height:15px;border-radius:3px;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.cb.on{background:var(--green);border-color:var(--green)}
+.cb.on::after{content:'✓';font-size:9px;color:#0d1117;font-weight:700}
+.ct{font-size:12px;color:var(--text2)}.ct.dn{text-decoration:line-through;color:var(--text3)}
+
+/* TIMELINE */
+.tl{display:flex;flex-direction:column}
+.tli{display:flex;gap:9px}
+.tll{display:flex;flex-direction:column;align-items:center;width:15px;flex-shrink:0}
+.tld{width:7px;height:7px;border-radius:50%;background:var(--green);margin-top:4px;flex-shrink:0}
+.tln{flex:1;width:1px;background:var(--border);min-height:12px}
+.tli:last-child .tln{display:none}
+.tlr{padding-bottom:12px;flex:1}
+.tla{font-size:11px;color:var(--text)}
+.tlm{font-size:10px;color:var(--text3);margin-top:1px}
+
+/* OBS */
+.obs{width:100%;min-height:60px;resize:vertical;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:var(--rs);padding:9px 10px;font-size:12px;outline:none;transition:border-color .15s}
+.obs:focus{border-color:var(--green)}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:300;opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.on{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rl);padding:22px;width:500px;max-width:92vw;max-height:88vh;overflow-y:auto;transform:translateY(14px);transition:transform .2s}
+.overlay.on .modal{transform:translateY(0)}
+.modal-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-t{font-size:14px;font-weight:600}
+.modal-x{background:none;border:none;color:var(--text3);font-size:20px;line-height:1;padding:2px 7px}
+.modal-x:hover{color:var(--text)}
+.mf-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.mf label{font-size:9px;font-weight:600;color:var(--text3);letter-spacing:.05em;text-transform:uppercase;display:block;margin-bottom:4px}
+.mf input,.mf select,.mf textarea{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:var(--rs);padding:9px 10px;font-size:13px;outline:none;transition:border-color .15s}
+.mf input:focus,.mf select:focus,.mf textarea:focus{border-color:var(--green)}
+.mf select option{background:var(--bg2)}
+.mf.full{grid-column:1/-1}
+
+/* ── CONFIGURAÇÕES ── */
+.cfg-layout{display:grid;grid-template-columns:200px 1fr;gap:0;background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;min-height:500px}
+.cfg-nav{border-right:1px solid var(--border);padding:12px 8px}
+.cfg-ni{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:var(--rs);color:var(--text2);font-size:12px;cursor:pointer;transition:all .15s;margin-bottom:1px;border:1px solid transparent;width:100%;text-align:left;background:none}
+.cfg-ni:hover{background:var(--bg3);color:var(--text)}
+.cfg-ni.on{background:var(--bg4);color:var(--text);border-color:var(--border2)}
+.cfg-body{padding:22px;overflow-y:auto}
+.cfg-panel{display:none}.cfg-panel.on{display:block}
+.cfg-title{font-size:14px;font-weight:600;margin-bottom:4px}
+.cfg-desc{font-size:11px;color:var(--text3);margin-bottom:20px}
+.cfg-section{margin-bottom:24px}
+.cfg-sec-t{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+
+/* CONFIG ROWS */
+.cfg-row{display:flex;align-items:center;gap:10px;padding:9px 11px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);margin-bottom:5px}
+.cfg-row-main{flex:1}
+.cfg-row-n{font-size:12px;font-weight:500;color:var(--text)}
+.cfg-row-m{font-size:10px;color:var(--text3)}
+.cfg-color-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;border:1px solid rgba(255,255,255,.15)}
+.cfg-btns{display:flex;gap:5px}
+.cfg-move{padding:4px 7px;background:var(--bg4);border:1px solid var(--border);color:var(--text3);border-radius:4px;font-size:12px;transition:all .15s;cursor:pointer}
+.cfg-move:hover{background:var(--bg5);color:var(--text)}
+
+/* INLINE EDIT */
+.ie{display:flex;align-items:center;gap:6px;flex:1}
+.ie input{background:var(--bg4);border:1px solid var(--border2);color:var(--text);border-radius:4px;padding:5px 7px;font-size:12px;outline:none;flex:1}
+.ie input:focus{border-color:var(--green)}
+.ie input[type=color]{width:30px;height:26px;padding:2px;cursor:pointer;border-radius:4px;flex:0 0 auto}
+
+/* CONFIG FORM */
+.cfg-form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.cfg-fl label{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:4px}
+.cfg-fl input,.cfg-fl select{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:var(--rs);padding:8px 10px;font-size:12px;outline:none;transition:border-color .15s}
+.cfg-fl input:focus,.cfg-fl select:focus{border-color:var(--green)}
+.cfg-fl.full{grid-column:1/-1}
+
+/* CHECKLIST CFG */
+.chk-cfg-item{display:flex;align-items:center;gap:8px;padding:7px 9px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);margin-bottom:4px}
+.chk-cfg-item input{flex:1;background:var(--bg4);border:1px solid var(--border2);color:var(--text);border-radius:4px;padding:5px 8px;font-size:12px;outline:none}
+.chk-cfg-item input:focus{border-color:var(--green)}
+
+/* TABS dentro de config */
+.cfg-tabs{display:flex;gap:3px;margin-bottom:14px;background:var(--bg4);padding:3px;border-radius:var(--rs)}
+.cfg-tab{flex:1;padding:7px;font-size:11px;font-weight:500;color:var(--text3);background:none;border:none;border-radius:4px;transition:all .15s;text-align:center}
+.cfg-tab.on{background:var(--bg2);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+
+/* TOGGLE */
+.toggle{position:relative;width:36px;height:20px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-t{position:absolute;inset:0;background:var(--bg4);border-radius:10px;cursor:pointer;border:1px solid var(--border2);transition:background .2s}
+.toggle-t::before{content:'';position:absolute;width:14px;height:14px;left:2px;top:2px;background:var(--text3);border-radius:50%;transition:all .2s}
+.toggle input:checked+.toggle-t{background:var(--green);border-color:var(--green)}
+.toggle input:checked+.toggle-t::before{transform:translateX(16px);background:#fff}
+
+/* RELATÓRIO */
+.rel-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rel-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.rel-t{font-size:11px;font-weight:600;color:var(--text);margin-bottom:11px}
+
+/* TOAST */
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg3);border:1px solid var(--border2);color:var(--text);font-size:12px;padding:9px 16px;border-radius:20px;box-shadow:0 8px 32px rgba(0,0,0,.5);z-index:999;transition:all .3s cubic-bezier(.22,1,.36,1);white-space:nowrap}
+.toast.on{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+
+<!-- ══════════════ MODAL NOVO PROCESSO ══════════════ -->
+<div class="overlay" id="moProc">
+  <div class="modal">
+    <div class="modal-hd"><div class="modal-t">Novo processo</div><button class="modal-x" onclick="closeModal('moProc')">×</button></div>
+    <div class="mf-grid">
+      <div class="mf full"><label>Nome do cliente *</label><input id="mp-nome" placeholder="Ex: Silva & Santos Ltda"></div>
+      <div class="mf"><label>Tipo *</label><select id="mp-tipo"></select></div>
+      <div class="mf"><label>Responsável *</label><select id="mp-resp"></select></div>
+      <div class="mf"><label>CPF sócio principal</label><input id="mp-cpf" placeholder="000.000.000-00"></div>
+      <div class="mf"><label>Prazo estimado *</label><input id="mp-prazo" type="date"></div>
+      <div class="mf full"><label>Observação inicial</label><textarea id="mp-obs" rows="2" style="resize:none"></textarea></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-g" onclick="closeModal('moProc')">Cancelar</button>
+      <button class="btn btn-p" onclick="criarProcesso()">Criar processo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<nav class="sidebar">
+  <div class="s-logo">
+    <div class="s-badge"><div class="s-dot"></div><span class="s-name" id="s-name">SOCIETÁRIO</span></div>
+    <div class="s-escritorio" id="s-escritorio">Carregando...</div>
+  </div>
+  <div class="nav">
+    <div class="nav-sec">Menu</div>
+    <button class="ni on" onclick="showPanel('dash',this)"><span class="ni-ic">⬡</span>Visão geral<span class="ni-badge" id="navBadge" style="display:none">0</span></button>
+    <button class="ni" onclick="showPanel('kanban',this)"><span class="ni-ic">⊞</span>Pipeline Kanban</button>
+    <button class="ni" onclick="showPanel('proc',this)"><span class="ni-ic">≡</span>Processos</button>
+    <button class="ni" onclick="showPanel('rel',this)"><span class="ni-ic">◈</span>Relatórios</button>
+    <div class="nav-sec" style="margin-top:8px">Administração</div>
+    <button class="ni" onclick="showPanel('cfg',this)"><span class="ni-ic">⚙</span>Configurações</button>
+  </div>
+  <div class="s-foot">
+    <div class="sync-box"><div class="sy-dot loading" id="syDot"></div><span id="syTxt">Conectando...</span></div>
+  </div>
+</nav>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<main class="main">
+  <div class="topbar">
+    <div><div class="pg-title" id="pgTitle">Visão geral</div><div class="pg-sub" id="pgSub">Acompanhamento em tempo real</div></div>
+    <button class="btn btn-p" onclick="openModal('moProc')">+ Novo processo</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="panel on" id="panel-dash">
+    <div class="mgrid" id="metricsGrid"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px">
+      <div><div class="sec-hd"><span class="sec-t">Processos por etapa</span></div><div class="card" id="gargalosWrap"></div></div>
+      <div><div class="sec-hd"><span class="sec-t">Alertas de prazo</span></div><div id="alertasWrap"></div></div>
+    </div>
+    <div class="sec-hd"><span class="sec-t">Equipe</span></div>
+    <div class="eq-grid" id="equipeWrap"></div>
+  </div>
+
+  <!-- KANBAN -->
+  <div class="panel" id="panel-kanban">
+    <div class="kb-outer"><div class="kb-board" id="kanbanBoard"></div></div>
+  </div>
+
+  <!-- PROCESSOS -->
+  <div class="panel" id="panel-proc">
+    <div class="fb">
+      <input type="text" id="busca" placeholder="🔍  Buscar cliente..." oninput="renderProcList()">
+      <select id="fTipo" onchange="renderProcList()"><option value="">Todos os tipos</option></select>
+      <select id="fStatus" onchange="renderProcList()"><option value="">Todos os status</option><option>Em andamento</option><option>Atrasado</option><option>Concluído</option></select>
+      <select id="fResp" onchange="renderProcList()"><option value="">Todos os responsáveis</option></select>
+    </div>
+    <div id="procTableWrap"></div>
+    <div id="detailWrap" style="display:none" class="dpanel">
+      <div class="dhd">
+        <div><div class="dt" id="dTitulo"></div><div class="dm" id="dMeta"></div></div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-d btn-icon" onclick="excluirProcesso()">Excluir</button>
+          <button class="btn btn-g btn-icon" onclick="fecharDetalhe()">Fechar ×</button>
+        </div>
+      </div>
+      <div class="dbody">
+        <div>
+          <div class="stepper" id="dStepper"></div>
+          <div style="display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap">
+            <button class="btn btn-p" onclick="avancarEtapa()">↑ Avançar etapa</button>
+            <button class="btn btn-s" onclick="voltarEtapa()">↓ Voltar</button>
+            <select id="dStatusSel" onchange="salvarCampo('status',this.value)" style="background:var(--bg3);border:1px solid var(--border);color:var(--text2);padding:7px 10px;border-radius:var(--rs);font-size:12px;outline:none">
+              <option>Em andamento</option><option>Atrasado</option><option>Concluído</option>
+            </select>
+          </div>
+          <div class="fg" id="dFields"></div>
+          <div style="font-size:9px;font-weight:600;color:var(--text3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:8px">Checklist</div>
+          <div id="dChecklist"></div>
+          <div style="font-size:9px;font-weight:600;color:var(--text3);letter-spacing:.05em;text-transform:uppercase;margin:13px 0 7px">Adicionar observação</div>
+          <textarea class="obs" id="dObs" rows="3" placeholder="Descreva o andamento, pendências, contatos..."></textarea>
+          <div style="margin-top:8px"><button class="btn btn-p" onclick="salvarObs()">Salvar observação</button></div>
+        </div>
+        <div class="dright">
+          <div style="font-size:9px;font-weight:600;color:var(--text3);letter-spacing:.05em;text-transform:uppercase;margin-bottom:9px">Histórico</div>
+          <div class="tl" id="dTimeline"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RELATÓRIOS -->
+  <div class="panel" id="panel-rel">
+    <div class="mgrid" id="relMetrics"></div>
+    <div class="rel-grid" style="margin-top:18px">
+      <div class="rel-card"><div class="rel-t">Tempo médio por etapa (estimativa)</div><div id="relBarras"></div></div>
+      <div class="rel-card"><div class="rel-t">Produtividade da equipe</div><div id="relEquipe"></div></div>
+    </div>
+  </div>
+
+  <!-- CONFIGURAÇÕES -->
+  <div class="panel" id="panel-cfg">
+    <div class="cfg-layout">
+      <div class="cfg-nav">
+        <div style="font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.07em;text-transform:uppercase;padding:6px 8px 8px">Configurações</div>
+        <button class="cfg-ni on" onclick="showCfg('escritorio',this)">🏢 Escritório</button>
+        <button class="cfg-ni" onclick="showCfg('etapas',this)">⊞ Etapas Kanban</button>
+        <button class="cfg-ni" onclick="showCfg('usuarios',this)">👥 Usuários</button>
+        <button class="cfg-ni" onclick="showCfg('tipos',this)">📁 Tipos de processo</button>
+        <button class="cfg-ni" onclick="showCfg('checklists',this)">✓ Checklists</button>
+        <button class="cfg-ni" onclick="showCfg('alertas',this)">🔔 Alertas</button>
+        <button class="cfg-ni" onclick="showCfg('firebase',this)">🔗 Banco de dados</button>
+      </div>
+      <div class="cfg-body">
+
+        <!-- ESCRITÓRIO -->
+        <div class="cfg-panel on" id="cfg-escritorio">
+          <div class="cfg-title">Escritório</div>
+          <div class="cfg-desc">Nome e identidade do painel</div>
+          <div class="cfg-form-row">
+            <div class="cfg-fl full"><label>Nome do escritório</label><input id="cfg-escritorioNome" placeholder="Ex: Facilita Contabilidade"></div>
+            <div class="cfg-fl full"><label>Nome do setor / painel</label><input id="cfg-setorNome" placeholder="Ex: SOCIETÁRIO"></div>
+          </div>
+          <div style="margin-top:6px"><button class="btn btn-p" onclick="salvarEscritorio()">Salvar</button></div>
+        </div>
+
+        <!-- ETAPAS KANBAN -->
+        <div class="cfg-panel" id="cfg-etapas">
+          <div class="cfg-title">Etapas do Kanban</div>
+          <div class="cfg-desc">Defina o fluxo de trabalho do seu escritório. Arraste para reordenar.</div>
+          <div id="etapasLista"></div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+            <input id="novaEtapaNome" placeholder="Nome da nova etapa" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:var(--rs);padding:8px 10px;font-size:12px;outline:none;flex:1;min-width:160px">
+            <input id="novaEtapaCor" type="color" value="#4f7df0" style="width:38px;height:36px;padding:2px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);cursor:pointer">
+            <button class="btn btn-p" onclick="adicionarEtapa()">+ Adicionar etapa</button>
+          </div>
+          <div style="margin-top:12px;padding:10px 12px;background:var(--yellow-bg);border:1px solid var(--yellow-b);border-radius:var(--rs);font-size:11px;color:var(--yellow)">
+            ⚠️ A primeira etapa é sempre "entrada" e a última é sempre "Concluído". Processos existentes mantêm seu índice de etapa.
+          </div>
+        </div>
+
+        <!-- USUÁRIOS -->
+        <div class="cfg-panel" id="cfg-usuarios">
+          <div class="cfg-title">Usuários da equipe</div>
+          <div class="cfg-desc">Gerencie quem aparece como responsável nos processos.</div>
+          <div id="usuariosLista"></div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+            <input id="novoUserNome" placeholder="Nome do usuário" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:var(--rs);padding:8px 10px;font-size:12px;outline:none;flex:1;min-width:160px">
+            <input id="novoUserCor" type="color" value="#22c55e" style="width:38px;height:36px;padding:2px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);cursor:pointer">
+            <button class="btn btn-p" onclick="adicionarUsuario()">+ Adicionar usuário</button>
+          </div>
+        </div>
+
+        <!-- TIPOS DE PROCESSO -->
+        <div class="cfg-panel" id="cfg-tipos">
+          <div class="cfg-title">Tipos de processo</div>
+          <div class="cfg-desc">Defina os tipos disponíveis ao criar um processo.</div>
+          <div id="tiposLista"></div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+            <input id="novoTipoNome" placeholder="Nome do tipo (ex: Transformação)" style="background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:var(--rs);padding:8px 10px;font-size:12px;outline:none;flex:1;min-width:180px">
+            <input id="novoTipoCor" type="color" value="#60a5fa" style="width:38px;height:36px;padding:2px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);cursor:pointer">
+            <button class="btn btn-p" onclick="adicionarTipo()">+ Adicionar</button>
+          </div>
+        </div>
+
+        <!-- CHECKLISTS -->
+        <div class="cfg-panel" id="cfg-checklists">
+          <div class="cfg-title">Checklists por tipo de processo</div>
+          <div class="cfg-desc">Configure os documentos necessários para cada tipo.</div>
+          <div class="cfg-tabs" id="cfgChkTabs"></div>
+          <div id="cfgChkLista"></div>
+          <div style="margin-top:8px;display:flex;gap:8px">
+            <input id="novoChkItem" placeholder="Novo item do checklist..." style="flex:1;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:var(--rs);padding:8px 10px;font-size:12px;outline:none">
+            <button class="btn btn-p" onclick="adicionarChkItem()">+ Adicionar</button>
+          </div>
+        </div>
+
+        <!-- ALERTAS -->
+        <div class="cfg-panel" id="cfg-alertas">
+          <div class="cfg-title">Configurações de alertas</div>
+          <div class="cfg-desc">Defina quando e como os alertas de prazo aparecem.</div>
+          <div class="cfg-section">
+            <div class="cfg-sec-t">Prazo de alerta</div>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+              <span style="font-size:12px;color:var(--text2)">Alertar quando prazo estiver em</span>
+              <input id="alertaDias" type="number" min="1" max="30" style="width:60px;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:var(--rs);padding:7px 9px;font-size:13px;outline:none;text-align:center">
+              <span style="font-size:12px;color:var(--text2)">dias ou menos</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <span style="font-size:12px;color:var(--text2)">Alerta vermelho quando atrasar há mais de</span>
+              <input id="alertaAtrasoDias" type="number" min="0" max="30" style="width:60px;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:var(--rs);padding:7px 9px;font-size:13px;outline:none;text-align:center">
+              <span style="font-size:12px;color:var(--text2)">dias</span>
+            </div>
+          </div>
+          <div class="cfg-section">
+            <div class="cfg-sec-t">Status automático</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);margin-bottom:6px">
+              <div><div style="font-size:12px;font-weight:500">Marcar como "Atrasado" automaticamente</div><div style="font-size:10px;color:var(--text3);margin-top:2px">Quando o prazo vencer sem conclusão</div></div>
+              <label class="toggle"><input type="checkbox" id="autoAtrasado"><span class="toggle-t"></span></label>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs)">
+              <div><div style="font-size:12px;font-weight:500">Marcar como "Concluído" ao atingir última etapa</div><div style="font-size:10px;color:var(--text3);margin-top:2px">Status atualizado automaticamente</div></div>
+              <label class="toggle"><input type="checkbox" id="autoConcluido" checked><span class="toggle-t"></span></label>
+            </div>
+          </div>
+          <button class="btn btn-p" onclick="salvarAlertas()">Salvar configurações</button>
+        </div>
+
+        <!-- FIREBASE -->
+        <div class="cfg-panel" id="cfg-firebase">
+          <div class="cfg-title">Banco de dados (Firebase)</div>
+          <div class="cfg-desc">Configure a sincronização em tempo real para toda a equipe.</div>
+          <div style="padding:12px 14px;background:var(--blue-bg);border:1px solid var(--blue-b);border-radius:var(--rs);margin-bottom:16px;font-size:12px;color:var(--blue)">
+            ℹ️ Para sincronização em tempo real, crie um projeto gratuito no <strong>Firebase Console</strong> e cole as credenciais abaixo.
+          </div>
+          <div class="cfg-form-row">
+            <div class="cfg-fl full"><label>API Key</label><input id="fb-apiKey" placeholder="AIzaSy..."></div>
+            <div class="cfg-fl full"><label>Database URL</label><input id="fb-dbUrl" placeholder="https://seu-projeto-rtdb.firebaseio.com"></div>
+            <div class="cfg-fl"><label>Project ID</label><input id="fb-projectId" placeholder="seu-projeto"></div>
+            <div class="cfg-fl"><label>App ID</label><input id="fb-appId" placeholder="1:123456:web:abc..."></div>
+          </div>
+          <div style="padding:10px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);font-size:11px;color:var(--text3);margin-bottom:12px">
+            <strong style="color:var(--text2)">Regras do Realtime Database:</strong><br>
+            <code style="color:var(--green);font-family:'DM Mono',monospace">{"rules":{".read":true,".write":true}}</code>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-p" onclick="salvarFirebase()">Salvar e reconectar</button>
+            <button class="btn btn-s" onclick="testarConexao()">Testar conexão</button>
+          </div>
+          <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+            <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px">Como hospedar (grátis, 5 min)</div>
+            <div style="font-size:12px;color:var(--text2);line-height:1.7">
+              1. Baixe este arquivo HTML<br>
+              2. Acesse <strong style="color:var(--text)">netlify.com</strong> e crie conta gratuita<br>
+              3. Arraste o arquivo HTML para a área de upload<br>
+              4. Receba um link público (ex: <code style="color:var(--green)">seuescritorio.netlify.app</code>)<br>
+              5. Compartilhe com a equipe — todos acessam pelo navegador
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ══════════════════════════════════════════════
+  SCRIPT PRINCIPAL
+══════════════════════════════════════════════ -->
+<script type="module">
+// ─────────────────────────────
+// FIREBASE (lazy init)
+// ─────────────────────────────
+let fbApp, fbDb, fbRef, fbSet, fbOnValue;
+let firebaseReady = false;
+
+async function initFirebase(cfg) {
+  try {
+    const { initializeApp, getApps } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+    const { getDatabase, ref, set, onValue } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
+    fbRef = ref; fbSet = set; fbOnValue = onValue;
+    if (getApps().length) fbApp = getApps()[0];
+    else fbApp = initializeApp(cfg);
+    fbDb = getDatabase(fbApp);
+    firebaseReady = true;
+    return true;
+  } catch(e) { return false; }
+}
+
+// ─────────────────────────────
+// ESTADO E CONFIG DEFAULT
+// ─────────────────────────────
+const DEFAULT_CFG = {
+  escritorio: 'Meu Escritório Contábil',
+  setor: 'SOCIETÁRIO',
+  etapas: [
+    {id:'novo', label:'Novo atendimento', cor:'#4f7df0'},
+    {id:'docs', label:'Coleta de docs', cor:'#a855f7'},
+    {id:'plan', label:'Planejamento', cor:'#ec4899'},
+    {id:'viab', label:'Viabilidade', cor:'#f59e0b'},
+    {id:'dbe',  label:'DBE Receita', cor:'#f97316'},
+    {id:'junta',label:'Junta Comercial', cor:'#ef4444'},
+    {id:'cnpj', label:'CNPJ Gerado', cor:'#10b981'},
+    {id:'mun',  label:'Insc. Municipal', cor:'#06b6d4'},
+    {id:'est',  label:'Insc. Estadual', cor:'#3b82f6'},
+    {id:'alv',  label:'Alvarás', cor:'#8b5cf6'},
+    {id:'conc', label:'Concluído', cor:'#22c55e'},
+  ],
+  usuarios: [
+    {id:'u1', nome:'Ana Paula', cor:'#60a5fa'},
+    {id:'u2', nome:'Carlos S.', cor:'#fbbf24'},
+    {id:'u3', nome:'Mariana F.', cor:'#a78bfa'},
+    {id:'u4', nome:'João L.', cor:'#2dd4bf'},
+  ],
+  tipos: [
+    {id:'ab', nome:'Abertura', cor:'#60a5fa'},
+    {id:'al', nome:'Alteração', cor:'#fbbf24'},
+    {id:'bx', nome:'Baixa', cor:'#f87171'},
+  ],
+  checklists: {
+    'Abertura':  ['RG/CPF dos sócios','Comprovante residência sócios','Comprovante endereço empresa','Contrato social rascunho','Definição do capital social','Declaração de desimpedimento','CND dos sócios','Requerimento Junta assinado','Pagamento DARE/GNRE'],
+    'Alteração': ['RG/CPF dos sócios','Comprovante residência','Contrato social vigente','Justificativa da alteração','Requerimento Junta','DARE/GNRE pago'],
+    'Baixa':     ['RG/CPF dos sócios','Certidão negativa de débitos','Balanço de encerramento','Ata de dissolução','Requerimento Junta','Cancelar inscrições'],
+  },
+  alertas: { diasAntes: 3, atrasoDias: 0, autoAtrasado: true, autoConcluido: true },
+  firebase: { apiKey:'', databaseURL:'', projectId:'', appId:'' },
+};
+
+let CFG = JSON.parse(JSON.stringify(DEFAULT_CFG));
+let DB = { processos: {} };
+let selectedId = null;
+let cfgChkTipoAtivo = null;
+let lastSaved = '';
+let unsubscribe = null;
+let myChange = false;
+
+// ─────────────────────────────
+// STORAGE LOCAL (fallback + cache config Firebase)
+// ─────────────────────────────
+function saveCfgLocal() {
+  try { localStorage.setItem('soc_cfg', JSON.stringify(CFG)); } catch(e) {}
+}
+function loadCfgLocal() {
+  try {
+    const s = localStorage.getItem('soc_cfg');
+    if (s) CFG = { ...DEFAULT_CFG, ...JSON.parse(s) };
+  } catch(e) {}
+}
+
+// ─────────────────────────────
+// SYNC FIREBASE
+// ─────────────────────────────
+async function startSync() {
+  setSy('loading', 'Conectando...');
+  loadCfgLocal();
+
+  if (CFG.firebase?.apiKey && CFG.firebase.apiKey.length > 10) {
+    const ok = await initFirebase({
+      apiKey: CFG.firebase.apiKey,
+      databaseURL: CFG.firebase.databaseURL,
+      projectId: CFG.firebase.projectId,
+      appId: CFG.firebase.appId || 'web',
+      authDomain: CFG.firebase.projectId + '.firebaseapp.com',
+      storageBucket: CFG.firebase.projectId + '.appspot.com',
+      messagingSenderId: '000000',
+    });
+    if (ok) {
+      listenFirebase();
+      return;
+    }
+  }
+  // Sem Firebase: modo local
+  setSy('ok', 'Modo local (sem sync)');
+  await seedData();
+  renderAll();
+  populateCfgForms();
+}
+
+function listenFirebase() {
+  if (unsubscribe) unsubscribe();
+  try {
+    unsubscribe = fbOnValue(fbRef(fbDb, 'soc'), (snap) => {
+      const data = snap.val();
+      if (data) {
+        if (myChange) { myChange = false; return; }
+        if (data.processos) DB.processos = data.processos;
+        if (data.cfg) CFG = { ...DEFAULT_CFG, ...data.cfg };
+        renderAll();
+        populateCfgForms();
+        toast('🔄 Atualizado pela equipe');
+      } else {
+        seedData().then(() => saveAll());
+      }
+      setSy('ok', 'Sincronizado');
+    });
+  } catch(e) { setSy('err', 'Erro de conexão'); }
+}
+
+async function saveAll() {
+  saveCfgLocal();
+  if (!firebaseReady) { renderAll(); return; }
+  try {
+    myChange = true;
+    await fbSet(fbRef(fbDb, 'soc'), { processos: DB.processos, cfg: CFG });
+    setSy('ok', 'Salvo ' + nowStr());
+  } catch(e) { setSy('err', 'Erro ao salvar'); }
+}
+
+// ─────────────────────────────
+// UTILITÁRIOS
+// ─────────────────────────────
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function nowStr() {
+  const n = new Date();
+  return n.toLocaleDateString('pt-BR') + ' ' + n.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+}
+function prazoFmt(iso) {
+  if (!iso) return '—';
+  const [y,m,d] = iso.split('-'); return `${d}/${m}/${y}`;
+}
+function prazoStatus(iso) {
+  if (!iso) return { label:'—', cls:'pz-ok' };
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const p = new Date(iso); p.setHours(0,0,0,0);
+  const diff = Math.round((p-hoje)/86400000);
+  if (diff < 0) return { label: Math.abs(diff)+'d atraso', cls:'pz-vn' };
+  if (diff <= (CFG.alertas?.diasAntes||3)) return { label:'Vence '+diff+'d', cls:'pz-at' };
+  return { label:'No prazo', cls:'pz-ok' };
+}
+function getTipoCls(nomeT) {
+  const t = CFG.tipos.find(x=>x.nome===nomeT);
+  return t ? `color:${t.cor};background:${t.cor}22` : 'color:#93c5fd;background:rgba(96,165,250,.15)';
+}
+function getStatCls(s) {
+  return s==='Atrasado'?'sp-atr':s==='Concluído'?'sp-con':'sp-and';
+}
+function procList() { return Object.values(DB.processos||{}); }
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.innerHTML = msg; t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'), 2800);
+}
+function setSy(state, text) {
+  const d = document.getElementById('syDot');
+  const t = document.getElementById('syTxt');
+  d.className = 'sy-dot' + (state==='err'?' err':state==='loading'?' loading':'');
+  t.textContent = text;
+}
+
+// ─────────────────────────────
+// SEED
+// ─────────────────────────────
+async function seedData() {
+  const hoje = new Date();
+  const d = n => { const x=new Date(hoje); x.setDate(x.getDate()+n); return x.toISOString().split('T')[0]; };
+  DB.processos = {};
+  const ps = [
+    {nome:'Clínica Saúde Total Ltda',tipo:'Abertura',cpf:'123.456.789-00',resp:'Ana Paula',prazo:d(-3),status:'Atrasado',etapa:5,
+     hist:[{a:'Processo criado',d:'12/04/2026 09:00',u:'Sistema'},{a:'Protocolo Junta nº 2026/045321',d:'22/04/2026 10:20',u:'Ana Paula'},{a:'Exigência recebida — CND pendente',d:'26/04/2026 09:00',u:'Ana Paula'}]},
+    {nome:'TechBuild Sistemas Ltda',tipo:'Abertura',cpf:'987.654.321-00',resp:'Carlos S.',prazo:d(-1),status:'Atrasado',etapa:7,
+     hist:[{a:'Processo criado',d:'18/04/2026 09:00',u:'Sistema'},{a:'CNPJ gerado',d:'02/05/2026 14:00',u:'Carlos S.'}]},
+    {nome:'BeautySpace Studio ME',tipo:'Abertura',cpf:'111.222.333-00',resp:'Ana Paula',prazo:d(7),status:'Em andamento',etapa:3,
+     hist:[{a:'Processo criado',d:'22/04/2026 09:00',u:'Sistema'},{a:'Viabilidade aprovada',d:'05/05/2026 11:00',u:'Ana Paula'}]},
+    {nome:'Global Trade Import',tipo:'Abertura',cpf:'444.555.666-00',resp:'João L.',prazo:d(2),status:'Em andamento',etapa:4,
+     hist:[{a:'Processo criado',d:'25/04/2026 09:00',u:'Sistema'}]},
+    {nome:'Família Santos Comércio',tipo:'Abertura',cpf:'777.888.999-00',resp:'Mariana F.',prazo:d(1),status:'Em andamento',etapa:1,
+     hist:[{a:'Processo criado',d:'28/04/2026 09:00',u:'Sistema'}]},
+    {nome:'LogiRápido ME',tipo:'Alteração',cpf:'321.654.987-00',resp:'João L.',prazo:d(10),status:'Em andamento',etapa:2,
+     hist:[{a:'Processo criado',d:'02/05/2026 09:00',u:'Sistema'}]},
+    {nome:'DataHub Brasil Ltda',tipo:'Abertura',cpf:'753.951.852-00',resp:'Mariana F.',prazo:d(20),status:'Concluído',etapa:10,
+     hist:[{a:'Processo criado',d:'15/04/2026 09:00',u:'Sistema'},{a:'Processo concluído ✓',d:'01/05/2026 17:00',u:'Mariana F.'}]},
+    {nome:'Fit & Style Academia',tipo:'Abertura',cpf:'159.357.258-00',resp:'Mariana F.',prazo:d(5),status:'Em andamento',etapa:9,
+     hist:[{a:'Processo criado',d:'29/04/2026 09:00',u:'Sistema'}]},
+  ];
+  ps.forEach(p => {
+    const id = uid();
+    const items = (CFG.checklists[p.tipo]||[]);
+    DB.processos[id] = { ...p, id, entrada: new Date().toLocaleDateString('pt-BR'),
+      checklist: items.map((_,i)=>i<Math.floor(items.length*(p.etapa/10))), historico:p.hist };
+    delete DB.processos[id].hist;
+  });
+}
+
+// ─────────────────────────────
+// RENDER GERAL
+// ─────────────────────────────
+function renderAll() {
+  updateSidebarInfo();
+  renderMetrics();
+  renderGargalos();
+  renderAlertas();
+  renderEquipe();
+  renderKanban();
+  renderProcList();
+  renderRelatorio();
+  const atras = procList().filter(p=>p.status==='Atrasado').length;
+  const badge = document.getElementById('navBadge');
+  badge.style.display = atras ? '' : 'none';
+  badge.textContent = atras;
+  if (selectedId && DB.processos[selectedId]) renderDetalhe(DB.processos[selectedId]);
+}
+
+function updateSidebarInfo() {
+  document.getElementById('s-name').textContent = CFG.setor||'SOCIETÁRIO';
+  document.getElementById('s-escritorio').textContent = CFG.escritorio||'Meu Escritório';
+}
+
+function renderMetrics() {
+  const ps = procList();
+  const cards = [
+    {l:'Em andamento', v:ps.filter(p=>p.status==='Em andamento').length, c:'', mc:'#60a5fa'},
+    {l:'Atrasados', v:ps.filter(p=>p.status==='Atrasado').length, c:'r', mc:'#f87171'},
+    {l:'Concluídos', v:ps.filter(p=>p.status==='Concluído').length, c:'g', mc:'#22c55e'},
+    {l:'Total', v:ps.length, c:'', mc:'#a78bfa'},
+    {l:'Aguard. cliente', v:ps.filter(p=>p.etapa<=1&&p.status!=='Concluído').length, c:'y', mc:'#fbbf24'},
+  ];
+  document.getElementById('metricsGrid').innerHTML = cards.map(c=>`
+    <div class="mcard" style="--mc:${c.mc}"><div class="ml">${c.l}</div><div class="mv ${c.c}">${c.v}</div></div>`).join('');
+}
+
+function renderGargalos() {
+  const ps = procList();
+  const cont = Array(CFG.etapas.length).fill(0);
+  ps.forEach(p=>{ if(p.etapa>=0&&p.etapa<CFG.etapas.length) cont[p.etapa]++; });
+  const max = Math.max(...cont, 1);
+  document.getElementById('gargalosWrap').innerHTML = CFG.etapas.map((et,i)=>`
+    <div class="gar-row">
+      <span class="gar-lbl">${et.label}</span>
+      <div class="gar-track"><div class="gar-fill" style="width:${Math.round((cont[i]/max)*100)}%;background:${et.cor}"></div></div>
+      <span class="gar-n">${cont[i]}</span>
+    </div>`).join('');
+}
+
+function renderAlertas() {
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const diasAntes = CFG.alertas?.diasAntes||3;
+  const alerts = procList()
+    .filter(p=>p.status!=='Concluído')
+    .map(p=>{ const pr=new Date(p.prazo); pr.setHours(0,0,0,0); return{p,diff:Math.round((pr-hoje)/86400000)}; })
+    .filter(x=>x.diff<=diasAntes)
+    .sort((a,b)=>a.diff-b.diff)
+    .slice(0,5);
+  if (!alerts.length) {
+    document.getElementById('alertasWrap').innerHTML = `<div class="card" style="text-align:center;padding:20px"><div style="font-size:18px">✓</div><div style="font-size:11px;color:var(--text3);margin-top:5px">Nenhum alerta de prazo</div></div>`;
+    return;
+  }
+  document.getElementById('alertasWrap').innerHTML = alerts.map(({p,diff})=>{
+    const cls=diff<0?'danger':diff<=1?'warn':'info';
+    const txt=diff<0?`${Math.abs(diff)}d de atraso`:`Vence em ${diff}d`;
+    return`<div class="al-card ${cls}" onclick="irProc('${p.id}')">
+      <span style="font-size:14px">${diff<0?'⚠️':'⏰'}</span>
+      <div style="flex:1"><div class="al-t">${p.nome}</div><div class="al-m">${CFG.etapas[p.etapa]?.label} · ${txt} · ${p.resp}</div></div>
+      <span style="color:var(--text3)">›</span>
+    </div>`;
+  }).join('');
+}
+
+function renderEquipe() {
+  const ps = procList();
+  const stats = {};
+  CFG.usuarios.forEach(u=>{ stats[u.id||u.nome]={total:0,conc:0,atras:0,nome:u.nome,cor:u.cor}; });
+  ps.forEach(p=>{
+    const u = CFG.usuarios.find(x=>x.nome===p.resp);
+    if (!u) return;
+    const k = u.id||u.nome;
+    stats[k].total++;
+    if(p.status==='Concluído')stats[k].conc++;
+    if(p.status==='Atrasado')stats[k].atras++;
+  });
+  document.getElementById('equipeWrap').innerHTML = CFG.usuarios.map(u=>{
+    const k = u.id||u.nome;
+    const s = stats[k]||{total:0,conc:0,atras:0};
+    const taxa = s.total?Math.round((s.conc/s.total)*100):0;
+    const inic = u.nome.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const bg = u.cor+'22'; const fg = u.cor;
+    return`<div class="eq-card">
+      <div class="av" style="background:${bg};color:${fg}">${inic}</div>
+      <div style="flex:1">
+        <div class="eq-n">${u.nome}</div>
+        <div class="eq-m">${s.total} processos · ${s.conc} concluídos</div>
+        <div class="prog-t" style="margin-top:6px"><div class="prog-f" style="width:${taxa}%"></div></div>
+      </div>
+      <span class="bx ${s.atras?'bx-at':'bx-ok'}">${s.atras?s.atras+' at.':'OK'}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderKanban() {
+  const ps = procList();
+  const board = document.getElementById('kanbanBoard');
+  board.innerHTML = '';
+  CFG.etapas.forEach((et,idx)=>{
+    const cards = ps.filter(p=>p.etapa===idx);
+    const col = document.createElement('div');
+    col.className = 'kc';
+    col.innerHTML = `<div class="kc-hd" style="background:${et.cor}">
+      <span class="kc-lb">${et.label}</span><span class="kc-n">${cards.length}</span></div>
+      <div class="kc-body">${cards.length?cards.map(p=>{
+        const ps2=prazoStatus(p.prazo);
+        return`<div class="kcard" onclick="irProc('${p.id}')">
+          <span class="kc-tipo" style="${getTipoCls(p.tipo)}">${p.tipo}</span>
+          <div class="kc-nm">${p.nome}</div>
+          <div class="kc-rp">${p.resp}</div>
+          <span class="kc-pz ${ps2.cls}">${ps2.label}</span>
+        </div>`;
+      }).join(''):'<div class="kc-empty">Vazio</div>'}</div>`;
+    board.appendChild(col);
+  });
+}
+
+function renderProcList() {
+  const busca=(document.getElementById('busca').value||'').toLowerCase();
+  const fT=document.getElementById('fTipo').value;
+  const fS=document.getElementById('fStatus').value;
+  const fR=document.getElementById('fResp').value;
+  const filtrados=procList().filter(p=>{
+    if(busca&&!p.nome.toLowerCase().includes(busca))return false;
+    if(fT&&p.tipo!==fT)return false;
+    if(fS&&p.status!==fS)return false;
+    if(fR&&p.resp!==fR)return false;
+    return true;
+  });
+  // Repopula selects
+  document.getElementById('fTipo').innerHTML='<option value="">Todos os tipos</option>'+CFG.tipos.map(t=>`<option>${t.nome}</option>`).join('');
+  document.getElementById('fTipo').value=fT;
+  document.getElementById('fResp').innerHTML='<option value="">Todos os responsáveis</option>'+CFG.usuarios.map(u=>`<option>${u.nome}</option>`).join('');
+  document.getElementById('fResp').value=fR;
+  if(!filtrados.length){
+    document.getElementById('procTableWrap').innerHTML=`<div style="padding:18px 0;font-size:12px;color:var(--text3)">Nenhum processo encontrado.</div>`;
+    return;
+  }
+  document.getElementById('procTableWrap').innerHTML=`
+    <table class="ptable">
+      <thead><tr><th>Cliente</th><th>Tipo</th><th>Etapa atual</th><th>Responsável</th><th>Prazo</th><th>Status</th></tr></thead>
+      <tbody>${filtrados.map(p=>`
+        <tr class="ptr${selectedId===p.id?' sel':''}" id="row-${p.id}" onclick="abrirProc('${p.id}')">
+          <td><div class="pn">${p.nome}</div><div class="pm">Entrada: ${p.entrada}</div></td>
+          <td><span class="kc-tipo" style="font-size:9px;${getTipoCls(p.tipo)}">${p.tipo}</span></td>
+          <td style="font-size:11px;color:var(--text2)">${CFG.etapas[p.etapa]?.label||'—'}</td>
+          <td style="font-size:11px;color:var(--text2)">${p.resp}</td>
+          <td style="font-size:11px;color:var(--text2);font-family:'DM Mono',monospace">${prazoFmt(p.prazo)}</td>
+          <td><span class="sp ${getStatCls(p.status)}">${p.status}</span></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+
+function renderDetalhe(p) {
+  document.getElementById('detailWrap').style.display='block';
+  document.getElementById('dTitulo').textContent=p.nome;
+  document.getElementById('dMeta').textContent=`${p.tipo} · CPF: ${p.cpf||'—'} · Entrada: ${p.entrada}`;
+  document.getElementById('dStatusSel').value=p.status;
+  // Stepper
+  document.getElementById('dStepper').innerHTML=CFG.etapas.map((et,i)=>{
+    const st=i<p.etapa?'dn':i===p.etapa?'ac':'pd';
+    const lb=i<p.etapa?'✓':(i+1);
+    const conn=i<CFG.etapas.length-1?`<div class="sc${i<p.etapa?' dn':''}"></div>`:'';
+    return`<div class="si"><div class="sw"><div class="sd ${st}">${lb}</div><div class="sl ${st}">${et.label}</div></div>${conn}</div>`;
+  }).join('');
+  // Campos
+  document.getElementById('dFields').innerHTML=`
+    <div class="fl"><label>Responsável</label><select onchange="salvarCampo('resp',this.value)">
+      ${CFG.usuarios.map(u=>`<option${p.resp===u.nome?' selected':''}>${u.nome}</option>`).join('')}
+    </select></div>
+    <div class="fl"><label>Prazo</label><input type="date" value="${p.prazo}" onchange="salvarCampo('prazo',this.value)"></div>
+    <div class="fl"><label>Tipo</label><select onchange="salvarCampo('tipo',this.value)">
+      ${CFG.tipos.map(t=>`<option${p.tipo===t.nome?' selected':''}>${t.nome}</option>`).join('')}
+    </select></div>
+    <div class="fl"><label>CPF</label><input value="${p.cpf||''}" onchange="salvarCampo('cpf',this.value)" placeholder="000.000.000-00"></div>
+  `;
+  // Checklist
+  const items=(CFG.checklists[p.tipo]||[]);
+  if(!p.checklist||p.checklist.length!==items.length) p.checklist=items.map(()=>false);
+  const done=p.checklist.filter(Boolean).length;
+  const pct=items.length?Math.round((done/items.length)*100):0;
+  document.getElementById('dChecklist').innerHTML=`
+    <div class="chk-bar">
+      <div class="chk-track"><div class="chk-fill" style="width:${pct}%"></div></div>
+      <span class="chk-pct">${done}/${items.length}</span>
+    </div>
+    ${items.map((item,i)=>`
+      <div class="ci" onclick="toggleChk(${i})">
+        <div class="cb${p.checklist[i]?' on':''}"></div>
+        <span class="ct${p.checklist[i]?' dn':''}">${item}</span>
+      </div>`).join('')}`;
+  // Timeline
+  const hist=[...(p.historico||[])].reverse();
+  document.getElementById('dTimeline').innerHTML=hist.map(h=>`
+    <div class="tli"><div class="tll"><div class="tld"></div><div class="tln"></div></div>
+    <div class="tlr"><div class="tla">${h.a||h.acao}</div><div class="tlm">${h.d||h.data} · ${h.u||h.autor||'Sistema'}</div></div></div>`).join('');
+  setTimeout(()=>document.getElementById('detailWrap').scrollIntoView({behavior:'smooth',block:'nearest'}),60);
+}
+
+// ─────────────────────────────
+// AÇÕES PROCESSOS
+// ─────────────────────────────
+function abrirProc(id) { selectedId=id; renderProcList(); const p=DB.processos[id]; if(p)renderDetalhe(p); }
+function irProc(id) { showPanel('proc',document.querySelectorAll('.ni')[2]); setTimeout(()=>abrirProc(id),50); }
+function fecharDetalhe() { selectedId=null; document.getElementById('detailWrap').style.display='none'; renderProcList(); }
+
+async function salvarCampo(campo,valor) {
+  if(!selectedId)return;
+  const p=DB.processos[selectedId]; if(!p)return;
+  const ant=p[campo]; if(ant===valor)return;
+  p[campo]=valor;
+  p.historico=p.historico||[];
+  p.historico.push({a:`"${campo}" alterado: ${ant} → ${valor}`,d:nowStr(),u:'Você'});
+  await saveAll(); renderAll(); toast('✅ Salvo e sincronizado');
+}
+
+async function toggleChk(idx) {
+  if(!selectedId)return;
+  const p=DB.processos[selectedId]; if(!p)return;
+  const items=(CFG.checklists[p.tipo]||[]);
+  if(!p.checklist||p.checklist.length!==items.length)p.checklist=items.map(()=>false);
+  p.checklist[idx]=!p.checklist[idx];
+  p.historico=p.historico||[];
+  p.historico.push({a:`Checklist: "${items[idx]}" → ${p.checklist[idx]?'✓':'Pendente'}`,d:nowStr(),u:'Você'});
+  await saveAll(); renderDetalhe(p); toast('✅ Checklist atualizado');
+}
+
+async function salvarObs() {
+  const obs=document.getElementById('dObs').value.trim();
+  if(!obs||!selectedId)return;
+  const p=DB.processos[selectedId]; if(!p)return;
+  p.historico=p.historico||[];
+  p.historico.push({a:'📝 '+obs,d:nowStr(),u:'Você'});
+  document.getElementById('dObs').value='';
+  await saveAll(); renderDetalhe(p); toast('✅ Observação registrada');
+}
+
+async function avancarEtapa() {
+  if(!selectedId)return;
+  const p=DB.processos[selectedId]; if(!p||p.etapa>=CFG.etapas.length-1)return;
+  const de=CFG.etapas[p.etapa].label; p.etapa++;
+  const para=CFG.etapas[p.etapa].label;
+  p.historico=p.historico||[];
+  p.historico.push({a:`⬆️ ${de} → ${para}`,d:nowStr(),u:'Você'});
+  if(CFG.alertas?.autoConcluido&&p.etapa===CFG.etapas.length-1)p.status='Concluído';
+  await saveAll(); renderAll(); toast(`⬆️ ${para}`);
+}
+
+async function voltarEtapa() {
+  if(!selectedId)return;
+  const p=DB.processos[selectedId]; if(!p||p.etapa<=0)return;
+  const de=CFG.etapas[p.etapa].label; p.etapa--;
+  const para=CFG.etapas[p.etapa].label;
+  p.historico=p.historico||[];
+  p.historico.push({a:`⬇️ ${de} → ${para}`,d:nowStr(),u:'Você'});
+  await saveAll(); renderAll(); toast(`⬇️ ${para}`);
+}
+
+async function excluirProcesso() {
+  if(!selectedId)return;
+  const p=DB.processos[selectedId]; if(!p)return;
+  if(!confirm(`Excluir "${p.nome}"?`))return;
+  delete DB.processos[selectedId]; selectedId=null;
+  document.getElementById('detailWrap').style.display='none';
+  await saveAll(); renderAll(); toast('🗑️ Excluído');
+}
+
+async function criarProcesso() {
+  const nome=document.getElementById('mp-nome').value.trim();
+  const tipo=document.getElementById('mp-tipo').value;
+  const resp=document.getElementById('mp-resp').value;
+  const cpf=document.getElementById('mp-cpf').value.trim();
+  const prazo=document.getElementById('mp-prazo').value;
+  const obs=document.getElementById('mp-obs').value.trim();
+  if(!nome||!prazo){toast('⚠️ Preencha nome e prazo');return;}
+  const items=(CFG.checklists[tipo]||[]);
+  const id=uid();
+  DB.processos[id]={id,nome,tipo,cpf,resp,prazo,status:'Em andamento',etapa:0,
+    entrada:new Date().toLocaleDateString('pt-BR'),
+    checklist:items.map(()=>false),
+    historico:[{a:'Processo criado',d:nowStr(),u:'Você'},...(obs?[{a:'📝 '+obs,d:nowStr(),u:'Você'}]:[])],
+  };
+  await saveAll(); closeModal('moProc');
+  ['mp-nome','mp-cpf','mp-obs'].forEach(id2=>document.getElementById(id2).value='');
+  showPanel('proc',document.querySelectorAll('.ni')[2]);
+  setTimeout(()=>abrirProc(id),80);
+  toast('✅ Processo criado!');
+}
+
+// ─────────────────────────────
+// CONFIGURAÇÕES
+// ─────────────────────────────
+function populateCfgForms() {
+  // Escritório
+  document.getElementById('cfg-escritorioNome').value=CFG.escritorio||'';
+  document.getElementById('cfg-setorNome').value=CFG.setor||'';
+  // Firebase
+  if(CFG.firebase){
+    document.getElementById('fb-apiKey').value=CFG.firebase.apiKey||'';
+    document.getElementById('fb-dbUrl').value=CFG.firebase.databaseURL||'';
+    document.getElementById('fb-projectId').value=CFG.firebase.projectId||'';
+    document.getElementById('fb-appId').value=CFG.firebase.appId||'';
+  }
+  // Alertas
+  document.getElementById('alertaDias').value=CFG.alertas?.diasAntes||3;
+  document.getElementById('alertaAtrasoDias').value=CFG.alertas?.atrasoDias||0;
+  document.getElementById('autoAtrasado').checked=CFG.alertas?.autoAtrasado!==false;
+  document.getElementById('autoConcluido').checked=CFG.alertas?.autoConcluido!==false;
+  renderCfgEtapas();
+  renderCfgUsuarios();
+  renderCfgTipos();
+  renderCfgChecklists();
+  populateModalSelects();
+}
+
+function populateModalSelects() {
+  document.getElementById('mp-tipo').innerHTML=CFG.tipos.map(t=>`<option>${t.nome}</option>`).join('');
+  document.getElementById('mp-resp').innerHTML=CFG.usuarios.map(u=>`<option>${u.nome}</option>`).join('');
+}
+
+function renderCfgEtapas() {
+  document.getElementById('etapasLista').innerHTML=CFG.etapas.map((et,i)=>`
+    <div class="cfg-row" id="erow-${i}">
+      <div class="cfg-color-dot" style="background:${et.cor}"></div>
+      <div class="ie">
+        <input value="${et.label}" onchange="editEtapa(${i},'label',this.value)" placeholder="Nome da etapa">
+        <input type="color" value="${et.cor}" onchange="editEtapa(${i},'cor',this.value)" style="width:28px;height:24px;padding:2px;border-radius:4px;border:1px solid var(--border);background:var(--bg3);cursor:pointer;flex:0 0 auto">
+      </div>
+      <div class="cfg-btns">
+        <button class="cfg-move" onclick="moverEtapa(${i},-1)" ${i===0?'disabled':''}>↑</button>
+        <button class="cfg-move" onclick="moverEtapa(${i},1)" ${i===CFG.etapas.length-1?'disabled':''}>↓</button>
+        <button class="btn btn-d btn-icon" onclick="removerEtapa(${i})" ${CFG.etapas.length<=2?'disabled':''} style="padding:5px 8px;font-size:11px">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderCfgUsuarios() {
+  document.getElementById('usuariosLista').innerHTML=CFG.usuarios.map((u,i)=>`
+    <div class="cfg-row">
+      <div class="av" style="background:${u.cor}22;color:${u.cor};width:30px;height:30px;font-size:11px;flex-shrink:0">
+        ${u.nome.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+      <div class="ie">
+        <input value="${u.nome}" onchange="editUsuario(${i},'nome',this.value)" placeholder="Nome">
+        <input type="color" value="${u.cor||'#22c55e'}" onchange="editUsuario(${i},'cor',this.value)" style="width:28px;height:24px;padding:2px;border-radius:4px;border:1px solid var(--border);background:var(--bg3);cursor:pointer;flex:0 0 auto">
+      </div>
+      <button class="btn btn-d btn-icon" onclick="removerUsuario(${i})" ${CFG.usuarios.length<=1?'disabled':''} style="padding:5px 8px;font-size:11px">✕</button>
+    </div>`).join('');
+}
+
+function renderCfgTipos() {
+  document.getElementById('tiposLista').innerHTML=CFG.tipos.map((t,i)=>`
+    <div class="cfg-row">
+      <div class="cfg-color-dot" style="background:${t.cor}"></div>
+      <div class="ie">
+        <input value="${t.nome}" onchange="editTipo(${i},'nome',this.value)" placeholder="Nome do tipo">
+        <input type="color" value="${t.cor||'#60a5fa'}" onchange="editTipo(${i},'cor',this.value)" style="width:28px;height:24px;padding:2px;border-radius:4px;border:1px solid var(--border);background:var(--bg3);cursor:pointer;flex:0 0 auto">
+      </div>
+      <button class="btn btn-d btn-icon" onclick="removerTipo(${i})" ${CFG.tipos.length<=1?'disabled':''} style="padding:5px 8px;font-size:11px">✕</button>
+    </div>`).join('');
+}
+
+function renderCfgChecklists() {
+  const tipos=CFG.tipos.map(t=>t.nome);
+  if(!cfgChkTipoAtivo||!tipos.includes(cfgChkTipoAtivo)) cfgChkTipoAtivo=tipos[0];
+  document.getElementById('cfgChkTabs').innerHTML=tipos.map(t=>`
+    <button class="cfg-tab${t===cfgChkTipoAtivo?' on':''}" onclick="setCfgChkTipo('${t}')">${t}</button>`).join('');
+  const items=(CFG.checklists[cfgChkTipoAtivo]||[]);
+  document.getElementById('cfgChkLista').innerHTML=items.map((item,i)=>`
+    <div class="chk-cfg-item">
+      <span style="font-size:11px;color:var(--text3);min-width:18px;font-family:'DM Mono',monospace">${i+1}.</span>
+      <input value="${item}" onchange="editChkItem(${i},this.value)">
+      <div style="display:flex;gap:4px">
+        <button class="cfg-move" onclick="moverChkItem(${i},-1)" ${i===0?'disabled':''}>↑</button>
+        <button class="cfg-move" onclick="moverChkItem(${i},1)" ${i===items.length-1?'disabled':''}>↓</button>
+        <button class="btn btn-d btn-icon" onclick="removerChkItem(${i})" style="padding:4px 7px;font-size:11px">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+// ─── ACTIONS CONFIG ───
+async function salvarEscritorio() {
+  CFG.escritorio=document.getElementById('cfg-escritorioNome').value.trim()||'Meu Escritório';
+  CFG.setor=document.getElementById('cfg-setorNome').value.trim()||'SOCIETÁRIO';
+  await saveAll(); renderAll(); toast('✅ Escritório salvo');
+}
+
+function editEtapa(i,campo,val) { CFG.etapas[i][campo]=val; renderCfgEtapas(); }
+function moverEtapa(i,dir) {
+  const j=i+dir; if(j<0||j>=CFG.etapas.length)return;
+  [CFG.etapas[i],CFG.etapas[j]]=[CFG.etapas[j],CFG.etapas[i]];
+  // Atualiza índices de processos
+  procList().forEach(p=>{ if(p.etapa===i)p.etapa=j; else if(p.etapa===j)p.etapa=i; });
+  saveAll(); renderCfgEtapas(); renderKanban();
+}
+function removerEtapa(i) {
+  if(CFG.etapas.length<=2)return;
+  if(!confirm(`Remover etapa "${CFG.etapas[i].label}"? Processos nesta etapa voltarão para a etapa anterior.`))return;
+  procList().forEach(p=>{ if(p.etapa===i)p.etapa=Math.max(0,i-1); else if(p.etapa>i)p.etapa--; });
+  CFG.etapas.splice(i,1);
+  saveAll(); renderCfgEtapas(); renderAll(); toast('✅ Etapa removida');
+}
+async function adicionarEtapa() {
+  const nome=document.getElementById('novaEtapaNome').value.trim();
+  const cor=document.getElementById('novaEtapaCor').value;
+  if(!nome){toast('⚠️ Digite o nome da etapa');return;}
+  CFG.etapas.splice(CFG.etapas.length-1,0,{id:uid(),label:nome,cor});
+  document.getElementById('novaEtapaNome').value='';
+  await saveAll(); renderCfgEtapas(); renderKanban(); toast('✅ Etapa adicionada');
+}
+
+function editUsuario(i,campo,val) { CFG.usuarios[i][campo]=val; renderCfgUsuarios(); populateModalSelects(); }
+function removerUsuario(i) {
+  if(CFG.usuarios.length<=1)return;
+  if(!confirm(`Remover "${CFG.usuarios[i].nome}"?`))return;
+  CFG.usuarios.splice(i,1);
+  saveAll(); renderCfgUsuarios(); populateModalSelects(); renderAll(); toast('✅ Usuário removido');
+}
+async function adicionarUsuario() {
+  const nome=document.getElementById('novoUserNome').value.trim();
+  const cor=document.getElementById('novoUserCor').value;
+  if(!nome){toast('⚠️ Digite o nome');return;}
+  CFG.usuarios.push({id:uid(),nome,cor});
+  document.getElementById('novoUserNome').value='';
+  await saveAll(); renderCfgUsuarios(); populateModalSelects(); toast('✅ Usuário adicionado');
+}
+
+function editTipo(i,campo,val) { CFG.tipos[i][campo]=val; renderCfgTipos(); }
+function removerTipo(i) {
+  if(CFG.tipos.length<=1)return;
+  if(!confirm(`Remover tipo "${CFG.tipos[i].nome}"?`))return;
+  CFG.tipos.splice(i,1);
+  saveAll(); renderCfgTipos(); populateModalSelects(); toast('✅ Tipo removido');
+}
+async function adicionarTipo() {
+  const nome=document.getElementById('novoTipoNome').value.trim();
+  const cor=document.getElementById('novoTipoCor').value;
+  if(!nome){toast('⚠️ Digite o nome');return;}
+  CFG.tipos.push({id:uid(),nome,cor});
+  if(!CFG.checklists[nome])CFG.checklists[nome]=[];
+  document.getElementById('novoTipoNome').value='';
+  await saveAll(); renderCfgTipos(); populateModalSelects(); toast('✅ Tipo adicionado');
+}
+
+function setCfgChkTipo(t) { cfgChkTipoAtivo=t; renderCfgChecklists(); }
+function editChkItem(i,val) { if(!CFG.checklists[cfgChkTipoAtivo])return; CFG.checklists[cfgChkTipoAtivo][i]=val; }
+function moverChkItem(i,dir) {
+  const arr=CFG.checklists[cfgChkTipoAtivo]; if(!arr)return;
+  const j=i+dir; if(j<0||j>=arr.length)return;
+  [arr[i],arr[j]]=[arr[j],arr[i]];
+  saveAll(); renderCfgChecklists();
+}
+function removerChkItem(i) {
+  const arr=CFG.checklists[cfgChkTipoAtivo]; if(!arr)return;
+  arr.splice(i,1);
+  saveAll(); renderCfgChecklists(); toast('✅ Item removido');
+}
+async function adicionarChkItem() {
+  const val=document.getElementById('novoChkItem').value.trim();
+  if(!val){toast('⚠️ Digite o item');return;}
+  if(!CFG.checklists[cfgChkTipoAtivo])CFG.checklists[cfgChkTipoAtivo]=[];
+  CFG.checklists[cfgChkTipoAtivo].push(val);
+  document.getElementById('novoChkItem').value='';
+  await saveAll(); renderCfgChecklists(); toast('✅ Item adicionado');
+}
+
+async function salvarAlertas() {
+  CFG.alertas={
+    diasAntes:parseInt(document.getElementById('alertaDias').value)||3,
+    atrasoDias:parseInt(document.getElementById('alertaAtrasoDias').value)||0,
+    autoAtrasado:document.getElementById('autoAtrasado').checked,
+    autoConcluido:document.getElementById('autoConcluido').checked,
+  };
+  await saveAll(); toast('✅ Alertas salvos');
+}
+
+async function salvarFirebase() {
+  CFG.firebase={
+    apiKey:document.getElementById('fb-apiKey').value.trim(),
+    databaseURL:document.getElementById('fb-dbUrl').value.trim(),
+    projectId:document.getElementById('fb-projectId').value.trim(),
+    appId:document.getElementById('fb-appId').value.trim(),
+  };
+  saveCfgLocal();
+  toast('✅ Credenciais salvas! Recarregando...');
+  setTimeout(()=>location.reload(),1500);
+}
+
+async function testarConexao() {
+  const cfg=CFG.firebase;
+  if(!cfg?.apiKey||cfg.apiKey.length<10){toast('⚠️ Preencha as credenciais primeiro');return;}
+  toast('🔄 Testando conexão...');
+  const ok=await initFirebase({
+    apiKey:cfg.apiKey,databaseURL:cfg.databaseURL,
+    projectId:cfg.projectId,appId:cfg.appId||'web',
+    authDomain:cfg.projectId+'.firebaseapp.com',storageBucket:cfg.projectId+'.appspot.com',messagingSenderId:'000',
+  });
+  if(ok){toast('✅ Firebase conectado com sucesso!');}
+  else{toast('❌ Falha na conexão. Verifique as credenciais.');}
+}
+
+// ─────────────────────────────
+// RELATÓRIOS
+// ─────────────────────────────
+function renderRelatorio() {
+  const ps=procList();
+  document.getElementById('relMetrics').innerHTML=[
+    {l:'Total',v:ps.length,c:'',mc:'#a78bfa'},
+    {l:'Aberturas',v:ps.filter(p=>p.tipo==='Abertura').length,c:'b',mc:'#60a5fa'},
+    {l:'Alterações',v:ps.filter(p=>p.tipo==='Alteração').length,c:'y',mc:'#fbbf24'},
+    {l:'Concluídos',v:ps.filter(p=>p.status==='Concluído').length,c:'g',mc:'#22c55e'},
+    {l:'Atrasados',v:ps.filter(p=>p.status==='Atrasado').length,c:'r',mc:'#f87171'},
+  ].map(c=>`<div class="mcard" style="--mc:${c.mc}"><div class="ml">${c.l}</div><div class="mv ${c.c}">${c.v}</div></div>`).join('');
+
+  const barDados=[
+    {l:'Junta Comercial',v:8.2,c:'#ef4444'},{l:'Insc. Estadual (SEFAZ)',v:6.0,c:'#f59e0b'},
+    {l:'Alvarás e licenças',v:5.5,c:'#f59e0b'},{l:'Insc. Municipal',v:4.0,c:'#60a5fa'},
+    {l:'Coleta de docs',v:3.5,c:'#22c55e'},{l:'Viabilidade',v:2.2,c:'#22c55e'},
+  ];
+  const maxV=Math.max(...barDados.map(b=>b.v));
+  document.getElementById('relBarras').innerHTML=barDados.map(b=>`
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <span style="font-size:11px;color:var(--text2);min-width:140px">${b.l}</span>
+      <div style="flex:1;height:4px;background:var(--bg4);border-radius:2px;overflow:hidden">
+        <div style="height:100%;width:${Math.round((b.v/maxV)*100)}%;background:${b.c};border-radius:2px"></div></div>
+      <span style="font-size:10px;color:var(--text3);font-family:'DM Mono',monospace;min-width:28px;text-align:right">${b.v}d</span>
+    </div>`).join('');
+
+  const stats={};
+  CFG.usuarios.forEach(u=>{stats[u.nome]={total:0,conc:0,atras:0};});
+  ps.forEach(p=>{
+    if(!stats[p.resp])return;
+    stats[p.resp].total++;
+    if(p.status==='Concluído')stats[p.resp].conc++;
+    if(p.status==='Atrasado')stats[p.resp].atras++;
+  });
+  document.getElementById('relEquipe').innerHTML=CFG.usuarios.map(u=>{
+    const s=stats[u.nome]||{total:0,conc:0,atras:0};
+    const taxa=s.total?Math.round((s.conc/s.total)*100):0;
+    return`<div style="display:flex;align-items:center;gap:9px;margin-bottom:11px">
+      <div class="av" style="background:${u.cor}22;color:${u.cor};width:30px;height:30px;font-size:10px">
+        ${u.nome.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+      <div style="flex:1">
+        <div style="font-size:12px;font-weight:500">${u.nome}</div>
+        <div style="font-size:10px;color:var(--text3)">${s.total} proc · ${s.atras} atrasados</div>
+        <div style="height:3px;background:var(--bg4);border-radius:2px;margin-top:4px;overflow:hidden">
+          <div style="height:100%;width:${taxa}%;background:var(--green);border-radius:2px"></div></div>
+      </div>
+      <span style="font-size:12px;font-weight:600">${taxa}%</span>
+    </div>`;
+  }).join('');
+}
+
+// ─────────────────────────────
+// NAVEGAÇÃO
+// ─────────────────────────────
+const PANEL_INFO={
+  dash:['Visão geral','Acompanhamento em tempo real'],
+  kanban:['Pipeline Kanban','Fluxo de etapas configurável'],
+  proc:['Processos','Gerenciar e editar processos'],
+  rel:['Relatórios','Métricas e produtividade'],
+  cfg:['Configurações','Personalize o sistema'],
+};
+
+function showPanel(id,el) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.getElementById('panel-'+id).classList.add('on');
+  el.classList.add('on');
+  const [t,s]=PANEL_INFO[id]||['',''];
+  document.getElementById('pgTitle').textContent=t;
+  document.getElementById('pgSub').textContent=s;
+}
+
+function showCfg(id,el) {
+  document.querySelectorAll('.cfg-panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.cfg-ni').forEach(n=>n.classList.remove('on'));
+  document.getElementById('cfg-'+id).classList.add('on');
+  el.classList.add('on');
+}
+
+function openModal(id) {
+  if(id==='moProc'){
+    const hoje=new Date(); hoje.setDate(hoje.getDate()+30);
+    document.getElementById('mp-prazo').value=hoje.toISOString().split('T')[0];
+    populateModalSelects();
+  }
+  document.getElementById(id).classList.add('on');
+  setTimeout(()=>{ const el=document.querySelector(`#${id} input`); if(el)el.focus(); },100);
+}
+function closeModal(id) { document.getElementById(id).classList.remove('on'); }
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{ if(e.target===o)o.classList.remove('on'); }));
+
+// Expõe globais
+Object.assign(window,{
+  showPanel,showCfg,openModal,closeModal,
+  criarProcesso,abrirProc,irProc,fecharDetalhe,salvarCampo,toggleChk,salvarObs,avancarEtapa,voltarEtapa,excluirProcesso,
+  salvarEscritorio,editEtapa,moverEtapa,removerEtapa,adicionarEtapa,
+  editUsuario,removerUsuario,adicionarUsuario,
+  editTipo,removerTipo,adicionarTipo,
+  setCfgChkTipo,editChkItem,moverChkItem,removerChkItem,adicionarChkItem,
+  salvarAlertas,salvarFirebase,testarConexao,
+});
+
+// INICIA
+startSync();
+</script>
+</body>
+</html>
